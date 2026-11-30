@@ -10,6 +10,7 @@ import cl.duoc.pedidos360.pedidos.config.RabbitMQConfig;
 import cl.duoc.pedidos360.pedidos.messaging.EventPublisher;
 
 @Component
+@org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(name = "messaging.outbox.enabled", havingValue = "false", matchIfMissing = true)
 public class PedidoDomainEventListener {
 
 	private static final Logger log = LoggerFactory.getLogger(PedidoDomainEventListener.class);
@@ -48,7 +49,7 @@ public class PedidoDomainEventListener {
 	}
 
 	private PedidoEvent toIntegrationEvent(PedidoDomainEvent domainEvent) {
-		return new PedidoEvent(
+		PedidoEvent event = new PedidoEvent(
 				domainEvent.getEventType(),
 				domainEvent.getPedidoId(),
 				domainEvent.getEstado(),
@@ -56,6 +57,9 @@ public class PedidoDomainEventListener {
 				domainEvent.getTotal(),
 				domainEvent.getCorrelationId()
 		);
+		event.setEventId(domainEvent.getEventId());
+		event.setOccurredAt(domainEvent.getOccurredAt());
+		return event;
 	}
 
 	private void publish(PedidoEvent event, String routingKey) {

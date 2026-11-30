@@ -9,6 +9,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 import cl.duoc.pedidos360.pedidos.config.RabbitMQConfig;
 import cl.duoc.pedidos360.pedidos.dto.PedidoRequest;
@@ -74,6 +76,7 @@ public class PedidoServiceImpl implements PedidoService {
 	}
 
 	@Override
+	@Transactional
 	public PedidoResponse actualizar(Long id, PedidoRequest request) {
 		Pedido pedido = pedidoRepository.findById(id)
 				.orElseThrow(() -> new ResourceNotFoundException("Pedido con ID " + id + " no encontrado"));
@@ -106,6 +109,14 @@ public class PedidoServiceImpl implements PedidoService {
 		pedidoRepository.deleteById(id);
 	}
 
+	private String correlationId() {
+		if (RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attributes) {
+			String value = attributes.getRequest().getHeader("X-Correlation-ID");
+			return value != null && value.matches("(?i)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}") ? value : null;
+		}
+		return null;
+	}
+
 	private void registerEvent(Pedido pedido, String eventType) {
 		applicationEventPublisher.publishEvent(new PedidoDomainEvent(
 				eventType,
@@ -113,7 +124,7 @@ public class PedidoServiceImpl implements PedidoService {
 				pedido.getEstado().name(),
 				pedido.getUsuario(),
 				pedido.getTotal(),
-				null
+				correlationId()
 		));
 		log.debug("Evento interno registrado eventType={} pedidoId={}", eventType, pedido.getId());
 	}

@@ -3,12 +3,14 @@ package cl.duoc.pedidos360.productos.event;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
 import cl.duoc.pedidos360.productos.config.RabbitMQConfig;
 
 @Component
+@ConditionalOnProperty(name = "productos.outbox.enabled", havingValue = "false", matchIfMissing = true)
 public class ProductoDomainEventListener {
 
 	private static final Logger log = LoggerFactory.getLogger(ProductoDomainEventListener.class);

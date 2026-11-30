@@ -1,0 +1,20 @@
+server:
+  address: 127.0.0.1
+  port: ${KAFKA_ADMIN_PORT:19285}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+spring:
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+kafka:
+  admin:
+    bootstrap-servers: ${KAFKA_ADMIN_BOOTSTRAP_SERVERS}
+    expected-cluster-id: ${KAFKA_ADMIN_EXPECTED_CLUSTER_ID:}
+    delete-enabled: ${KAFKA_ADMIN_DELETE_ENABLED:false}
+    issuer: ${KAFKA_ADMIN_JWT_ISSUER}
+    jwk-set-uri: ${KAFKA_ADMIN_JWT_JWK_SET_URI}
+    audience: ${KAFKA_ADMIN_JWT_AUDIENCE}

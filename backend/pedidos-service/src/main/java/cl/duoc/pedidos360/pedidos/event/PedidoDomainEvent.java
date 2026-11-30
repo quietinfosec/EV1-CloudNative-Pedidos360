@@ -1,9 +1,13 @@
 package cl.duoc.pedidos360.pedidos.event;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.UUID;
 
 public class PedidoDomainEvent {
 
+	private final UUID eventId = UUID.randomUUID();
+	private final LocalDateTime occurredAt = LocalDateTime.now();
 	private final String eventType;
 	private final Long pedidoId;
 	private final String estado;
@@ -18,6 +22,14 @@ public class PedidoDomainEvent {
 		this.usuarioId = usuarioId;
 		this.total = total;
 		this.correlationId = correlationId;
+	}
+
+	public UUID getEventId() {
+		return eventId;
+	}
+
+	public LocalDateTime getOccurredAt() {
+		return occurredAt;
 	}
 
 	public String getEventType() {

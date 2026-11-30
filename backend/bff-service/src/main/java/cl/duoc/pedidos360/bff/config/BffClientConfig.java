@@ -36,6 +36,7 @@ public class BffClientConfig {
 				.baseUrl(productosServiceUrl)
 				.requestFactory(createRequestFactory())
 				.requestInterceptor(bearerTokenPropagationInterceptor)
+				.requestInterceptor(new CorrelationIdInterceptor())
 				.build();
 	}
 
@@ -45,6 +46,7 @@ public class BffClientConfig {
 				.baseUrl(pedidosServiceUrl)
 				.requestFactory(createRequestFactory())
 				.requestInterceptor(bearerTokenPropagationInterceptor)
+				.requestInterceptor(new CorrelationIdInterceptor())
 				.build();
 	}
 
