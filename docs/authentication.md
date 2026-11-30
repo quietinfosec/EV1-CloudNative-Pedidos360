@@ -11,7 +11,7 @@ Este documento describe la autenticación federada (OAuth2/OIDC), la emisión y 
 | Local | Keycloak 26.2 | `http://localhost:8180/realms/pedidos360` | `pedidos360-web` (público, PKCE S256) | `pedidos360-api` |
 | Producción | Microsoft Entra ID | `https://login.microsoftonline.com/{tenant-id}/v2.0` | Client ID de la SPA | `api://{api-client-id}` |
 
-En local, `docker compose up -d keycloak` importa `infra/keycloak/realm-pedidos360.json`. Usuario de prueba: `demo` / `Demo1234!`, con roles `ADMIN` y `USER`.
+En local, `docker compose up -d keycloak` importa `infra/keycloak/realm-pedidos360.json`. Usuario de prueba: `demo` / `<clave-local-configurada>`, con roles `ADMIN` y `USER`.
 
 ---
 

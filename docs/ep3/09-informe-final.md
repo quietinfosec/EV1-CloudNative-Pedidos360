@@ -101,7 +101,7 @@ npm start          # http://localhost:4200
 **Flujo probado:**
 1. La SPA carga el layout con navbar y home. ✅
 2. `/productos` consulta `GET {apiBaseUrl}/productos` (`http://localhost:8080/api`). ✅
-3. Login con Keycloak (`demo` / `Demo1234!`) completa PKCE y devuelve a la SPA. ✅
+3. Login con Keycloak (`demo` / `<clave-local-configurada>`) completa PKCE y devuelve a la SPA. ✅
 4. `/pedidos` con sesión activa envía `Authorization: Bearer <JWT>` y recibe **200**. ✅
 5. Sin token, BFF/Admin responden **401**; con rol insuficiente, **403**. ✅
 
