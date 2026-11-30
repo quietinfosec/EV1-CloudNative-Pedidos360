@@ -41,8 +41,10 @@ function Service($name, $options) {
     $environment = @(Get-ChildItem Env: | Where-Object Name -Match '^(SPRING_|JAVA_TOOL_OPTIONS$|JDK_JAVA_OPTIONS$|_JAVA_OPTIONS$|AWS_|SQS_|KAFKA_|RABBITMQ_|MESSAGING_|PEDIDOS360_|PRODUCTOS_|CONSUMER_|DB_|.*_PROXY$)')
     try {
         foreach ($item in $environment) { Remove-Item "Env:$($item.Name)" }
+        if ($name -ne 'bff-service') { $env:SPRING_DATASOURCE_PASSWORD = $phase3DbPassword }
         Start-Process $Java -WorkingDirectory $dir -PassThru -ArgumentList (@('-XX:ActiveProcessorCount=2','-Xmx384m','-jar',"`"$jar`"") + $options) -RedirectStandardOutput "$dir/$name.log" -RedirectStandardError "$dir/$name.err"
     } finally {
+        Remove-Item Env:SPRING_DATASOURCE_PASSWORD -ErrorAction SilentlyContinue
         foreach ($item in $environment) { Set-Item "Env:$($item.Name)" $item.Value }
     }
 }
@@ -80,6 +82,9 @@ foreach ($name in 'bff-service','productos-service','pedidos-service','pedidos-k
 New-Item -ItemType Directory $dir | Out-Null
 New-Item -ItemType File "$dir/empty.env" | Out-Null
 Write-Host "Isolated project: $project; local logs: $dir"
+$phase3DbPassword = [guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')
+$previousPhase3DbPassword = $env:PHASE3_DB_PASSWORD
+$env:PHASE3_DB_PASSWORD = $phase3DbPassword
 try {
     Compose up -d
     Await 'Postgres' { (Sql phase3 'SELECT 1') -eq '1' }
@@ -94,11 +99,11 @@ try {
         Compose exec -T kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --topic $topic --partitions 1 --replication-factor 1
     }
     $jwt = @("--spring.security.oauth2.resourceserver.jwt.jwk-set-uri=$issuer/protocol/openid-connect/certs")
-    $domain = $jwt + @('--spring.profiles.active=local','--server.address=127.0.0.1','--pedidos360.security.require-auth=true','--spring.datasource.url=jdbc:postgresql://localhost:56432/phase3','--spring.datasource.username=phase3','--spring.datasource.password=phase3','--messaging.provider=rabbitmq','--spring.rabbitmq.addresses=127.0.0.1:25672','--spring.rabbitmq.host=127.0.0.1','--spring.rabbitmq.port=25672','--spring.rabbitmq.username=phase3','--spring.rabbitmq.password=phase3','--spring.rabbitmq.publisher-confirm-type=correlated','--spring.rabbitmq.publisher-returns=true','--spring.kafka.bootstrap-servers=localhost:39094')
+    $domain = $jwt + @('--spring.profiles.active=local','--server.address=127.0.0.1','--pedidos360.security.require-auth=true','--spring.datasource.url=jdbc:postgresql://localhost:56432/phase3','--spring.datasource.username=phase3','--messaging.provider=rabbitmq','--spring.rabbitmq.addresses=127.0.0.1:25672','--spring.rabbitmq.host=127.0.0.1','--spring.rabbitmq.port=25672','--spring.rabbitmq.username=phase3','--spring.rabbitmq.password=phase3','--spring.rabbitmq.publisher-confirm-type=correlated','--spring.rabbitmq.publisher-returns=true','--spring.kafka.bootstrap-servers=localhost:39094')
     $children += Service 'productos-service' ($domain + @("--server.port=$ProductsPort",'--productos.outbox.enabled=true','--productos.outbox.kafka.enabled=true',"--productos.outbox.kafka.topic=$products"))
     $children += Service 'pedidos-service' ($domain + @("--server.port=$OrdersPort",'--messaging.outbox.enabled=true','--messaging.kafka.enabled=true',"--messaging.kafka.topic=$orders"))
     $children += Service 'bff-service' ($jwt + @('--spring.profiles.active=local','--server.address=127.0.0.1',"--server.port=$BffPort","--pedidos360.security.issuer-uri=$issuer","--productos-service.url=http://localhost:${ProductsPort}","--pedidos-service.url=http://localhost:${OrdersPort}"))
-    $consumerOptions = @('--spring.datasource.url=jdbc:postgresql://localhost:56432/phase3_audit','--spring.datasource.username=phase3','--spring.datasource.password=phase3','--spring.kafka.bootstrap-servers=localhost:39094',"--spring.kafka.consumer.group-id=phase3-$run-orders",'--consumer.kafka.enabled=true',"--consumer.kafka.topic=$orders",'--consumer.kafka.product.enabled=true',"--consumer.kafka.product.topic=$products", "--consumer.kafka.product.group-id=phase3-$run-products")
+    $consumerOptions = @('--spring.datasource.url=jdbc:postgresql://localhost:56432/phase3_audit','--spring.datasource.username=phase3','--spring.kafka.bootstrap-servers=localhost:39094',"--spring.kafka.consumer.group-id=phase3-$run-orders",'--consumer.kafka.enabled=true',"--consumer.kafka.topic=$orders",'--consumer.kafka.product.enabled=true',"--consumer.kafka.product.topic=$products", "--consumer.kafka.product.group-id=phase3-$run-products")
     $consumer = Service 'pedidos-kafka-consumer' $consumerOptions
     $children += $consumer
     foreach ($port in @($BffPort,$OrdersPort,$ProductsPort)) { Await "HTTP $port" { (Invoke-WebRequest -UseBasicParsing "http://localhost:$port/api/health").StatusCode -eq 200 } }
@@ -217,5 +222,5 @@ try {
         } catch { Write-Warning "Lab process cleanup failed: $($_.Exception.Message)" }
     }
     Get-ChildItem "$dir/*.jar" | Remove-Item -ErrorAction SilentlyContinue
-    Compose stop
+    try { Compose stop } finally { $env:PHASE3_DB_PASSWORD = $previousPhase3DbPassword }
 }
