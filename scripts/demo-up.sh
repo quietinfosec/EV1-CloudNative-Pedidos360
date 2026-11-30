@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # demo-up.sh
 # Levanta toda la plataforma Pedidos360 para una demostración local.
-# Uso: ./scripts/demo-up.sh
+# Uso: ./scripts/demo-up.sh (opcional: DEMO_WITH_KAFKA=1 ./scripts/demo-up.sh)
 # Requisitos: Docker Desktop, Java 21, Node.js/npm y Git Bash/WSL.
 
 set -Eeuo pipefail
@@ -94,14 +94,19 @@ for container in pedidos360-postgres pedidos360-rabbitmq pedidos360-rabbitmq2 pe
   if "${DOCKER[@]}" inspect "$container" >/dev/null 2>&1; then
     project=$("${DOCKER[@]}" inspect --format '{{index .Config.Labels "com.docker.compose.project"}}' "$container" 2>/dev/null || true)
     if [[ "$project" != "pedidos360" ]]; then
-      log "Eliminando contenedor antiguo $container (se conservan los volúmenes)"
-      "${DOCKER[@]}" rm -f "$container" >/dev/null
+      fail "El contenedor $container pertenece al proyecto '$project'. No se elimina automaticamente; revisa el conflicto antes de continuar."
     fi
   fi
 done
 
 log "Levantando infraestructura: PostgreSQL, RabbitMQ, Keycloak y ElasticMQ"
-"${COMPOSE[@]}" up -d --remove-orphans
+# No eliminar servicios del perfil Kafka si ya estaban ejecutándose.
+"${COMPOSE[@]}" up -d
+
+if [[ "${DEMO_WITH_KAFKA:-0}" == "1" ]]; then
+  log "Iniciando Kafka opcional y sus topics"
+  bash "$ROOT/scripts/kafka-up.sh"
+fi
 
 log "Esperando a que PostgreSQL y RabbitMQ estén disponibles"
 for attempt in {1..30}; do
