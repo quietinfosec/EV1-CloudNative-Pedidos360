@@ -1,0 +1,37 @@
+NAME                               IMAGE                           COMMAND                  SERVICE      CREATED          STATUS                    PORTS
+pedidos360-kafka-ha-kafka-ha-1-1   apache/kafka:3.9.1              "/__cacert_entrypoin…"   kafka-ha-1   13 minutes ago   Up 13 minutes (healthy)   127.0.0.1:19094->9094/tcp
+pedidos360-kafka-ha-kafka-ha-2-1   apache/kafka:3.9.1              "/__cacert_entrypoin…"   kafka-ha-2   13 minutes ago   Up 13 minutes (healthy)   127.0.0.1:19095->9094/tcp
+pedidos360-kafka-ha-kafka-ha-3-1   apache/kafka:3.9.1              "/__cacert_entrypoin…"   kafka-ha-3   13 minutes ago   Up 13 minutes (healthy)   127.0.0.1:19096->9094/tcp
+pedidos360-kafka-ha-kafka-ui-1     provectuslabs/kafka-ui:v0.7.2   "/bin/sh -c 'java --…"   kafka-ui     20 minutes ago   Up 9 minutes (healthy)    127.0.0.1:19085->8080/tcp
+Consulta Kafka OK; tres brokers con healthcheck sano.
+ClusterId:              N2Y0ZDI3OTI1OTM0NGYxYj
+LeaderId:               3
+LeaderEpoch:            45
+HighWatermark:          1761
+MaxFollowerLag:         0
+MaxFollowerLagTimeMs:   285
+CurrentVoters:          [{"id": 1, "directoryId": null, "endpoints": ["CONTROLLER://kafka-ha-1:9093"]}, {"id": 2, "directoryId": null, "endpoints": ["CONTROLLER://kafka-ha-2:9093"]}, {"id": 3, "directoryId": null, "endpoints": ["CONTROLLER://kafka-ha-3:9093"]}]
+CurrentObservers:       []
+Created topic demo-failover-20261125T185555-329-22398.
+Topic: demo-failover-20261125T185555-329-22398
+Antes:
+Leader=3 Replicas=3,1,2 ISR=3,1,2
+Processed a total of 1 messages
+Deteniendo solo kafka-ha-3; cliente en kafka-ha-1.
+ Container pedidos360-kafka-ha-kafka-ha-3-1 Stopping
+ Container pedidos360-kafka-ha-kafka-ha-3-1 Stopped
+Durante:
+Leader=1 Replicas=3,1,2 ISR=1,2
+Processed a total of 2 messages
+antes-20261125T185555-329-22398
+durante-20261125T185555-329-22398
+
+Consumer group 'demo-20261125T185555-329-22398' has no active members.
+
+GROUP                          TOPIC                                   PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+demo-20261125T185555-329-22398 demo-failover-20261125T185555-329-22398 0          2               2               0               -               -               -Restaurando kafka-ha-3...
+ Container pedidos360-kafka-ha-kafka-ha-3-1 Starting
+ Container pedidos360-kafka-ha-kafka-ha-3-1 Started
+Despues:
+Leader=1 Replicas=3,1,2 ISR=1,2,3
+Failover verificado: dos mensajes, ISR restaurado; topic conservado.

@@ -1,0 +1,46 @@
+# Plan incremental propuesto: Kafka junto a RabbitMQ
+
+> Plan histórico de diseño: la infraestructura y el pipeline optativo posteriores están descritos en `02-infraestructura.md` y `04-pipeline-e2e.md`. Los nombres de ejemplo de este plan no son los topics elegidos. El objetivo sigue siendo preservar RabbitMQ/SQS; la publicación actual carece de outbox y no garantiza cero pérdida.
+
+## Decisiones de arquitectura
+
+1. Mantener `messaging.provider=rabbitmq|sqs` con su semántica actual. **No** añadir `kafka` como valor exclusivo para simular coexistencia: desactivaría los listeners RabbitMQ condicionados a ese proveedor. Proponer una bandera independiente, por defecto apagada, para el canal Kafka, separada de los consumidores y del proveedor existente.
+2. Un doble envío inmediato desde `AFTER_COMMIT` puede perder el evento si cae el proceso tras el commit, o dejar un canal publicado y el otro no. Para entrega recuperable, introducir **outbox transaccional** en cada servicio: persistir evento e intención de entrega en la misma transacción que el agregado. Relé independiente con estado/reintento **por destino**; un fallo de Kafka no debe bloquear RabbitMQ ni SQS. No enviar dos veces el mismo evento por el listener existente y el relé: migrar cada ruta de publicación de forma explícita y testeada. La garantía objetivo es *al menos una vez*, no exactamente una vez entre BD y brokers.
+3. La activación inicial debe ser opt-in, por servicio y entorno. Con bandera apagada, conservar la ruta actual íntegra y no requerir broker Kafka. Durante migración se acepta la limitación actual de pérdida hasta activar y validar outbox; no prometer fiabilidad retroactiva.
+4. Propuesta inicial: topics de eventos de pedidos y productos separados, por ejemplo `pedidos360.pedidos.v1` y `pedidos360.productos.v1`. Clave = ID del agregado codificado como texto, no eventId; garantiza orden solo dentro de una partición para la misma clave. Versionar contrato JSON compatible; conservar `eventId`, `eventType`, `eventVersion`, `occurredAt`, ID y `correlationId` actuales, documentar UTC y datos personales antes de modificar su representación. Generar y persistir un eventId estable en la transacción, reutilizarlo en ambos destinos y reintentos. Hoy se construye en el listener después del commit.
+5. Consumidores Kafka inicialmente de observación, sin efectos de negocio, en grupos distintos por aplicación funcional. En futuros efectos persistir deduplicación `(consumer, eventId)` y el efecto en una misma transacción local; confirmar offset solo tras procesar o publicar satisfactoriamente al destino de error. Idempotencia del productor Kafka no elimina duplicados entre reinicios del relé ni asegura atomicidad BD/broker. Definir límite y backoff de reintentos, DLT por topic y procedimiento de inspección/reproceso, preservando clave, evento, causa y cabeceras. Evitar registrar datos personales; limitar acceso y retención.
+
+## Fases y criterios de aceptación
+
+| Fase | Trabajo propuesto | Puerta de salida |
+|---|---|---|
+| 0. Línea base | Resolver JDK 21, dependencias frontend, Docker y red Compose; ejecutar suites reales secuencialmente, PostgreSQL etiquetado, smoke OIDC y SQS con entornos preparados. Corregir discrepancias antes de tocar mensajería. | Resultados reproducibles y regresiones conocidas aprobadas. |
+| 1. Entorno aislado | Añadir servicio Kafka local opcional en Compose/perfil, imagen y versión fijadas tras validar compatibilidad; configurar listeners anunciados válidos desde host y red Docker, volumen, healthcheck y bootstrap. Mantener infraestructura anterior sin cambios funcionales. | Compose original arranca sin Kafka; con perfil, host y contenedores alcanzan broker; reinicio y limpieza documentados. Un broker local no es HA. |
+| 2. Contrato y outbox | Acordar esquema por dominio y eventos cubiertos; persistir evento inmutable y entregas pendientes por destino en transacción; migración de BD versionada y estrategia de concurrencia del relé, retención y recuperación. Diseñar introducción sin duplicar la publicación existente. | Rollback de negocio no genera registro; commit sí; caída entre commit y envío se recupera; dos relés no pierden registros; pruebas de duplicados. |
+| 3. Publicación paralela | Añadir cliente Spring Kafka compatible con BOM de Spring Boot existente, sin fijar versiones incompatibles; activar por bandera independiente. Relé publica al proveedor actual y Kafka con estados separados y confirmaciones explícitas. | Sin Kafka, API y Rabbit/SQS siguen operativos; al volver Kafka se drenan pendientes; mismos `eventId` en destinos; sin doble envío accidental en ruta normal. |
+| 4. Consumo sombra | Consumidor de prueba u observación, grupo independiente, sin mutar negocio; offsets, validación de esquema, reintentos y DLT; métricas. | Comparación de conteos por eventId con la fuente, lag recuperable, fallos y DLT observables; ninguna regresión de Rabbit. |
+| 5. Producción gradual | ACL, TLS/SASL, credenciales externas, sizing de particiones, replicación, retención y cuota según plataforma; despliegue canario con banderas y runbook. | Pruebas de caída, recuperación, seguridad y carga; umbrales operativos aprobados; continuidad de Rabbit y SQS. |
+
+## Archivos existentes afectados previsibles
+
+Rutas relativas al repositorio. Los directorios o componentes nuevos se diseñarán al implementar, no existen todavía.
+
+- `backend/pedidos-service/pom.xml`, `backend/productos-service/pom.xml`: dependencia Kafka y pruebas; añadir herramienta de migración solo tras decisión del equipo.
+- `backend/pedidos-service/src/main/java/cl/duoc/pedidos360/pedidos/service/PedidoServiceImpl.java` y su equivalente `backend/productos-service/src/main/java/cl/duoc/pedidos360/productos/service/ProductoServiceImpl.java`: registrar outbox en transacción sin alterar el contrato HTTP.
+- `backend/pedidos-service/src/main/java/cl/duoc/pedidos360/pedidos/event/PedidoDomainEventListener.java` y `backend/productos-service/src/main/java/cl/duoc/pedidos360/productos/event/ProductoDomainEventListener.java`: sustituir coordinadamente la vía activa para no duplicar; no eliminar sin migración.
+- `backend/pedidos-service/src/main/java/cl/duoc/pedidos360/pedidos/event/PedidoEvent.java`, `backend/productos-service/src/main/java/cl/duoc/pedidos360/productos/event/ProductoEvent.java`: revisar contrato y generación estable de identidad, con compatibilidad hacia Rabbit/SQS.
+- Adaptadores existentes `backend/pedidos-service/src/main/java/cl/duoc/pedidos360/pedidos/messaging/RabbitEventPublisher.java`, `SqsEventPublisher.java`, `EventPublisher.java` y `backend/productos-service/src/main/java/cl/duoc/pedidos360/productos/event/ProductoEventPublisher.java`, `ProductoPublisher.java`, además de `backend/productos-service/src/main/java/cl/duoc/pedidos360/productos/messaging/SqsProductoEventPublisher.java`: revisar para entrega por destino, preservando sus contratos y comportamiento de errores.
+- `backend/{pedidos-service,productos-service}/src/main/resources/application.properties`, `application-local.properties` y `application-aws.properties`: propiedades y credenciales externas según perfil; sin activar por defecto.
+- `docker-compose.yml`, `.env.example`, `scripts/rabbitmq-up.ps1` y documentación operacional pertinente: solo cambios necesarios y compatibles. Kafka no depende de modificar el servicio admin Rabbit.
+- Tests existentes bajo `backend/pedidos-service/src/test` y `backend/productos-service/src/test`: ampliar con regresiones, transacciones y fallos; agregar integración Kafka aislada. BFF, frontend y JWT no requieren cambios funcionales para este diseño.
+
+## Pruebas mínimas antes de activar
+
+- Regresión completa de los cuatro módulos, frontend, Rabbit direct/topic/DLQ y SQS; ejecutarlas con infraestructura real y pedidos/productos secuenciales por la cola de auditoría compartida.
+- Transacción: rollback, commit, caída tras commit, fallo de un solo destino, reinicio y concurrencia del relé, duplicados y recuperación sin perder entregas pendientes.
+- Kafka: serialización y compatibilidad de versiones, misma clave/orden por agregado, ACK del productor, desconexión y recuperación, consumer group, fallo de procesamiento, offset, DLT y reproceso idempotente. Tests con broker real aislado; no sustituirlos exclusivamente por mocks.
+- Seguridad y operación: ACL por productor/consumidor, TLS/SASL, rotación de credenciales, retención/PII, lag por grupo, edad y tamaño de outbox por destino, fallos de publicación, tasa DLT y alertas.
+
+## Despliegue y reversión
+
+Desplegar primero migración compatible y código apagado; verificar Rabbit/SQS; habilitar outbox por servicio y confirmar entrega al destino existente; después habilitar Kafka para una fracción o instancia controlada, vigilar reconciliación y lag, y ampliar. Una reversión desactiva nuevos envíos/consumidores Kafka mediante bandera, **sin borrar outbox ni topics**; mantener o drenar entregas pendientes según política acordada. Si se revierte el código de outbox, asegurar antes que no queden pendientes y que la ruta original vuelva a ser la única activa. Documentar decisión de reintento, replay, retención y punto de no retorno de migraciones. No eliminar Rabbit ni cambiar el proveedor al revertir Kafka.

@@ -1,0 +1,15 @@
+NAME                               IMAGE                           COMMAND                  SERVICE      CREATED          STATUS                   PORTS
+pedidos360-kafka-ha-kafka-ha-1-1   apache/kafka:3.9.1              "/__cacert_entrypoin…"   kafka-ha-1   9 minutes ago    Up 9 minutes (healthy)   127.0.0.1:19094->9094/tcp
+pedidos360-kafka-ha-kafka-ha-2-1   apache/kafka:3.9.1              "/__cacert_entrypoin…"   kafka-ha-2   9 minutes ago    Up 9 minutes (healthy)   127.0.0.1:19095->9094/tcp
+pedidos360-kafka-ha-kafka-ha-3-1   apache/kafka:3.9.1              "/__cacert_entrypoin…"   kafka-ha-3   9 minutes ago    Up 9 minutes (healthy)   127.0.0.1:19096->9094/tcp
+pedidos360-kafka-ha-kafka-ui-1     provectuslabs/kafka-ui:v0.7.2   "/bin/sh -c 'java --…"   kafka-ui     16 minutes ago   Up 5 minutes (healthy)   127.0.0.1:19085->8080/tcp
+[2026-11-25 18:51:51,552] WARN [LegacyAdminClient clientId=admin-1] Bootstrap broker 127.0.0.1:9092 (id: -1 rack: null) disconnected (org.apache.kafka.clients.NetworkClient)
+Exception in thread "main" java.lang.RuntimeException: Request METADATA failed on brokers List(127.0.0.1:9092 (id: -1 rack: null))
+	at kafka.admin.BrokerApiVersionsCommand$AdminClient.sendAnyNode(BrokerApiVersionsCommand.scala:156)
+	at kafka.admin.BrokerApiVersionsCommand$AdminClient.findAllBrokers(BrokerApiVersionsCommand.scala:179)
+	at kafka.admin.BrokerApiVersionsCommand$AdminClient.awaitBrokers(BrokerApiVersionsCommand.scala:171)
+	at kafka.admin.BrokerApiVersionsCommand$.execute(BrokerApiVersionsCommand.scala:61)
+	at kafka.admin.BrokerApiVersionsCommand$.main(BrokerApiVersionsCommand.scala:55)
+	at kafka.admin.BrokerApiVersionsCommand.main(BrokerApiVersionsCommand.scala)
+Error en la demo (linea 43).
+Error en la demo (linea 93).

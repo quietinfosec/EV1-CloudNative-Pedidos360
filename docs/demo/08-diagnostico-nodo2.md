@@ -1,0 +1,5 @@
+# Nodo 2 — 5B.13M
+
+`docker port rabbit-node2` mostró `127.0.0.1:18688 → 5673/tcp` y `127.0.0.1:15688 → 15673/tcp`. `docker exec rabbit-node2 rabbitmq-diagnostics -q listeners` confirmó AMQP 5672 y Management 15672. Desde contenedores de la red académica se esperan los puertos internos 5672/15672; desde el host los mappings actuales no apuntan a esos listeners. Corrección propuesta: `127.0.0.1:18688:5672` y `127.0.0.1:15688:15672`. No aplicada: requiere recreación controlada con autorización explícita, preservando volumen, cookie y nombre del nodo, y comprobando membresía después.
+
+`rabbitmqctl list_queues -p /academico name type` ejecutado en nodo 2 devolvió tipo `classic` para los tres pares históricos y los dos pares sintéticos de 5B.13L. No se identificó una garantía de replicación para esas colas. La membresía no replica las colas classic automáticamente. No se ejecutó failover ni se comprobaron disponibilidad de colas ante fallo o recuperación del consumidor AMQP.

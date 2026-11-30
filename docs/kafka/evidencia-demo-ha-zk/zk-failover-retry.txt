@@ -1,0 +1,39 @@
+NAME                             IMAGE                             COMMAND                  SERVICE    CREATED          STATUS                    PORTS
+pedidos360-kafka-zk-broker1-1    confluentinc/cp-kafka:7.5.3       "/etc/confluent/dock…"   broker1    21 minutes ago   Up 15 minutes (healthy)   127.0.0.1:19194->9094/tcp
+pedidos360-kafka-zk-broker2-1    confluentinc/cp-kafka:7.5.3       "/etc/confluent/dock…"   broker2    21 minutes ago   Up 15 minutes (healthy)   127.0.0.1:19195->9094/tcp
+pedidos360-kafka-zk-broker3-1    confluentinc/cp-kafka:7.5.3       "/etc/confluent/dock…"   broker3    21 minutes ago   Up 15 minutes (healthy)   127.0.0.1:19196->9094/tcp
+pedidos360-kafka-zk-kafka-ui-1   provectuslabs/kafka-ui:v0.7.2     "/bin/sh -c 'java --…"   kafka-ui   21 minutes ago   Up 15 minutes             127.0.0.1:19185->8080/tcp
+pedidos360-kafka-zk-zk1-1        confluentinc/cp-zookeeper:7.5.3   "/etc/confluent/dock…"   zk1        21 minutes ago   Up 21 minutes (healthy)   2181/tcp, 2888/tcp, 3888/tcp
+pedidos360-kafka-zk-zk2-1        confluentinc/cp-zookeeper:7.5.3   "/etc/confluent/dock…"   zk2        21 minutes ago   Up 21 minutes (healthy)   2181/tcp, 2888/tcp, 3888/tcp
+pedidos360-kafka-zk-zk3-1        confluentinc/cp-zookeeper:7.5.3   "/etc/confluent/dock…"   zk3        21 minutes ago   Up 21 minutes (healthy)   2181/tcp, 2888/tcp, 3888/tcp
+Consulta Kafka OK; tres brokers con healthcheck sano.
+Created topic demo-failover-20261125T190314-1964-23789.
+Topic: demo-failover-20261125T190314-1964-23789
+Antes:
+Leader=2 Replicas=2,3,1 ISR=2,3,1
+Processed a total of 1 messages
+Deteniendo solo broker2; cliente en broker3.
+ Container pedidos360-kafka-zk-broker2-1 Stopping
+ Container pedidos360-kafka-zk-broker2-1 Stopped
+Durante:
+Leader=3 Replicas=2,3,1 ISR=3,1
+Processed a total of 2 messages
+antes-20261125T190314-1964-23789
+durante-20261125T190314-1964-23789
+
+Consumer group 'demo-20261125T190314-1964-23789' has no active members.
+
+GROUP                           TOPIC                                    PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+demo-20261125T190314-1964-23789 demo-failover-20261125T190314-1964-23789 0          2               2               0               -               -               -
+Restaurando broker2...
+ Container pedidos360-kafka-zk-zk1-1 Waiting
+ Container pedidos360-kafka-zk-zk2-1 Waiting
+ Container pedidos360-kafka-zk-zk3-1 Waiting
+ Container pedidos360-kafka-zk-zk1-1 Healthy
+ Container pedidos360-kafka-zk-zk2-1 Healthy
+ Container pedidos360-kafka-zk-zk3-1 Healthy
+ Container pedidos360-kafka-zk-broker2-1 Starting
+ Container pedidos360-kafka-zk-broker2-1 Started
+Despues:
+Leader=3 Replicas=2,3,1 ISR=3,1,2
+Failover verificado: dos mensajes, ISR restaurado; topic conservado.

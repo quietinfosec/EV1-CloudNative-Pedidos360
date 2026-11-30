@@ -1,0 +1,2 @@
+lab,run,topic,mode,count,success,errors,duration_seconds,throughput_per_second,p50_ms,p95_ms,p99_ms,consumer_lag
+noviembre09,4add30f8-7940-4ffb-b3ab-7a20227eee61,lab.load.pedidos.eventos,optimized,1000,1000,0,0.227597,4393.739,12.943,36.476,36.803,997
