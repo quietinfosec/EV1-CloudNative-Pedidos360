@@ -1,0 +1,2 @@
+# Shell scripts mounted into Linux containers must retain LF on Windows.
+*.sh text eol=lf
