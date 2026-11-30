@@ -1,0 +1,15 @@
+# Consumidor Kafka independiente
+
+Aplicación Spring Boot Java 21 separada; no modifica pedidos-service ni la topología Kafka Streams existente y no ofrece endpoints de administración ni replay. Consume únicamente con `consumer.kafka.enabled=true`. No configura ni accede por defecto a la base de pedidos; sin una URL de base dedicada el arranque falla, incluso con el listener desactivado. H2 es solo dependencia de test.
+
+## Configuración
+
+Crear una base PostgreSQL **aislada**, con credenciales restringidas, y ejecutar `schema.sql` allí. Definir `CONSUMER_DB_URL`, `CONSUMER_DB_USER`, `CONSUMER_DB_PASSWORD`, `CONSUMER_KAFKA_BOOTSTRAP`, `CONSUMER_KAFKA_GROUP` únicos para este consumidor. Activar con `--consumer.kafka.enabled=true`; opcional `--consumer.kafka.topic=...`. Crear previamente `<topic>.DLT` con al menos tantas particiones como el origen, permisos de escritura y política de retención/ACL acordes: puede contener datos sensibles, bytes originales y cabeceras de excepción. No habilitar creación automática de topics en producción. La tabla almacena un registro de auditoría por eventId; no se actualizan pedidos ni se realizan efectos externos.
+
+El contrato exige eventVersion 1, eventId, occurredAt, eventType, pedidoId y estado válidos. Validación y deserialización fallidas van sin reintento a DLT; fallos transitorios se reintentan con backoff exponencial y luego DLT. Auto-commit está desactivado y el contenedor confirma por registro solo tras procesar o recuperar con éxito. El recoverer espera confirmación de publicación DLT y propaga fallo: no se confirma el offset fallido. Durante una caída prolongada del DLT se repite la recuperación/reintentos y se bloquea el avance de la partición; supervisar y reparar. DB y offset Kafka no forman una transacción distribuida: existe entrega al menos una vez. La clave primaria y la transacción JPA hacen idempotente exclusivamente la inserción de auditoría; un fallo concurrente de clave se reintenta. No se detecta el caso de mismo eventId con contenido distinto. Mantener la tabla durante todo el horizonte de redelivery; borrarla destruye la deduplicación.
+
+El productor actual publica best-effort después del commit, sin outbox: este consumidor no puede recuperar eventos nunca publicados. La semántica no es exactly-once y no cubre efectos externos futuros. Para producción añadir migraciones, métricas, alertas, configuración TLS/SASL, gobierno y pruebas de concurrencia/fallos con broker real. La correlación se sanea antes del log; el valor original se guarda en la base dedicada. No registrar payloads ni detalles de validación.
+
+## Pruebas
+
+Desde `backend/pedidos-service`, con `JAVA_HOME` apuntando a JDK 21: `./mvnw.cmd -f ../pedidos-kafka-consumer/pom.xml test`. La prueba con broker real es opt-in: consultar `RealBrokerIntegrationTest` para variables y precauciones; no se ejecuta por defecto. No elimina topics. Usar solamente un broker de laboratorio aislado y topics nuevos `lab.resilience.*`, nunca datos existentes.

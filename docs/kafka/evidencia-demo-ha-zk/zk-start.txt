@@ -1,0 +1,31 @@
+ Container pedidos360-kafka-zk-zk1-1 Running
+ Container pedidos360-kafka-zk-zk3-1 Running
+ Container pedidos360-kafka-zk-zk2-1 Running
+ Container pedidos360-kafka-zk-broker3-1 Running
+ Container pedidos360-kafka-zk-broker1-1 Running
+ Container pedidos360-kafka-zk-broker2-1 Running
+ Container pedidos360-kafka-zk-kafka-ui-1 Running
+ Container pedidos360-kafka-zk-zk2-1 Waiting
+ Container pedidos360-kafka-zk-zk3-1 Waiting
+ Container pedidos360-kafka-zk-zk1-1 Waiting
+ Container pedidos360-kafka-zk-zk3-1 Waiting
+ Container pedidos360-kafka-zk-zk1-1 Waiting
+ Container pedidos360-kafka-zk-zk3-1 Waiting
+ Container pedidos360-kafka-zk-zk1-1 Waiting
+ Container pedidos360-kafka-zk-zk2-1 Waiting
+ Container pedidos360-kafka-zk-zk2-1 Waiting
+ Container pedidos360-kafka-zk-zk1-1 Healthy
+ Container pedidos360-kafka-zk-zk1-1 Healthy
+ Container pedidos360-kafka-zk-zk3-1 Healthy
+ Container pedidos360-kafka-zk-zk2-1 Healthy
+ Container pedidos360-kafka-zk-zk3-1 Healthy
+ Container pedidos360-kafka-zk-zk1-1 Healthy
+ Container pedidos360-kafka-zk-zk2-1 Healthy
+ Container pedidos360-kafka-zk-zk2-1 Healthy
+ Container pedidos360-kafka-zk-zk3-1 Healthy
+ Container pedidos360-kafka-zk-broker3-1 Waiting
+ Container pedidos360-kafka-zk-broker1-1 Waiting
+ Container pedidos360-kafka-zk-broker2-1 Waiting
+ Container pedidos360-kafka-zk-broker3-1 Error dependency broker3 failed to start
+dependency failed to start: container pedidos360-kafka-zk-broker3-1 is unhealthy
+Error en la demo (linea 43).

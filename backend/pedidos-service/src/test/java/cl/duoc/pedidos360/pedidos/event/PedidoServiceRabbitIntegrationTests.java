@@ -29,7 +29,7 @@ import cl.duoc.pedidos360.pedidos.entity.EstadoPedido;
 import cl.duoc.pedidos360.pedidos.repository.PedidoRepository;
 import cl.duoc.pedidos360.pedidos.service.PedidoService;
 
-@SpringBootTest
+@SpringBootTest(properties = "spring.rabbitmq.publisher-confirm-type=simple")
 @ActiveProfiles("local")
 @EnabledIf("#{environment.getProperty('messaging.provider','rabbitmq') == 'rabbitmq'}")
 class PedidoServiceRabbitIntegrationTests {
@@ -66,7 +66,12 @@ class PedidoServiceRabbitIntegrationTests {
 
 	@Test
 	void shouldPublishPedidoCreadoAfterServiceTransactionCommit() throws Exception {
-		PedidoResponse response = pedidoService.crear(request());
+		PedidoResponse response = rabbitTemplate.invoke(operations -> {
+			PedidoResponse created = pedidoService.crear(request());
+			operations.waitForConfirmsOrDie(5000);
+			return created;
+		});
+		System.out.println("DLQ_RETRY_EVIDENCE publisher=PedidoService operation=crear broker_confirm=ack");
 
 		Message message = rabbitTemplate.receive(RabbitMQConfig.PEDIDOS_EVENTOS_QUEUE, 5000);
 		assertThat(message).isNotNull();

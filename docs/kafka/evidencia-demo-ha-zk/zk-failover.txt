@@ -1,0 +1,9 @@
+NAME                             IMAGE                             COMMAND                  SERVICE    CREATED          STATUS                     PORTS
+pedidos360-kafka-zk-broker1-1    confluentinc/cp-kafka:7.5.3       "/etc/confluent/dock…"   broker1    13 minutes ago   Up 7 minutes (unhealthy)   127.0.0.1:19194->9094/tcp
+pedidos360-kafka-zk-broker2-1    confluentinc/cp-kafka:7.5.3       "/etc/confluent/dock…"   broker2    13 minutes ago   Up 7 minutes (unhealthy)   127.0.0.1:19195->9094/tcp
+pedidos360-kafka-zk-broker3-1    confluentinc/cp-kafka:7.5.3       "/etc/confluent/dock…"   broker3    13 minutes ago   Up 7 minutes (unhealthy)   127.0.0.1:19196->9094/tcp
+pedidos360-kafka-zk-kafka-ui-1   provectuslabs/kafka-ui:v0.7.2     "/bin/sh -c 'java --…"   kafka-ui   13 minutes ago   Up 6 minutes               127.0.0.1:19185->8080/tcp
+pedidos360-kafka-zk-zk1-1        confluentinc/cp-zookeeper:7.5.3   "/etc/confluent/dock…"   zk1        13 minutes ago   Up 13 minutes (healthy)    2181/tcp, 2888/tcp, 3888/tcp
+pedidos360-kafka-zk-zk2-1        confluentinc/cp-zookeeper:7.5.3   "/etc/confluent/dock…"   zk2        13 minutes ago   Up 13 minutes (healthy)    2181/tcp, 2888/tcp, 3888/tcp
+pedidos360-kafka-zk-zk3-1        confluentinc/cp-zookeeper:7.5.3   "/etc/confluent/dock…"   zk3        13 minutes ago   Up 13 minutes (healthy)    2181/tcp, 2888/tcp, 3888/tcp
+Servicio no sano: broker1

@@ -1,0 +1,68 @@
+2026-11-30T07:05:40.071194400Z cluster=TG9hZFRlc3RDbHVzdGVyMQ nodes=[localhost:29094 (id: 1 rack: null)] topic/group=demo-rebalance-eab25e29-cc5d-4a72-a916-be050cd4e1d3
+[(partition=0, leader=localhost:29094 (id: 1 rack: null), replicas=localhost:29094 (id: 1 rack: null), isr=localhost:29094 (id: 1 rack: null), elr=, lastKnownElr=), (partition=1, leader=localhost:29094 (id: 1 rack: null), replicas=localhost:29094 (id: 1 rack: null), isr=localhost:29094 (id: 1 rack: null), elr=, lastKnownElr=), (partition=2, leader=localhost:29094 (id: 1 rack: null), replicas=localhost:29094 (id: 1 rack: null), isr=localhost:29094 (id: 1 rack: null), elr=, lastKnownElr=)]
+2026-11-30T07:05:46.873241400Z initial
+c1 c1-1ca2507c-c692-4476-845d-70dad688e5cb [demo-rebalance-eab25e29-cc5d-4a72-a916-be050cd4e1d3-0]
+c2 c2-32ff9c2d-820d-42a3-85b7-d1325dcf8577 [demo-rebalance-eab25e29-cc5d-4a72-a916-be050cd4e1d3-1]
+c3 c3-ba1b45c6-bdcd-48e4-a24f-f08d73d2fe6e [demo-rebalance-eab25e29-cc5d-4a72-a916-be050cd4e1d3-2]
+p0 committed=unset end=0 lag=unset
+p1 committed=unset end=0 lag=unset
+p2 committed=unset end=0 lag=unset
+produced 0:0:A-0-0
+produced 0:1:A-0-1
+produced 1:0:A-1-0
+produced 1:1:A-1-1
+produced 2:0:A-2-0
+produced 2:1:A-2-1
+consumed 0:0:A-0-0
+consumed 0:1:A-0-1
+consumed 1:0:A-1-0
+consumed 1:1:A-1-1
+consumed 2:0:A-2-0
+consumed 2:1:A-2-1
+2026-11-30T07:05:47.672848600Z three-drained
+c1 c1-1ca2507c-c692-4476-845d-70dad688e5cb [demo-rebalance-eab25e29-cc5d-4a72-a916-be050cd4e1d3-0]
+c2 c2-32ff9c2d-820d-42a3-85b7-d1325dcf8577 [demo-rebalance-eab25e29-cc5d-4a72-a916-be050cd4e1d3-1]
+c3 c3-ba1b45c6-bdcd-48e4-a24f-f08d73d2fe6e [demo-rebalance-eab25e29-cc5d-4a72-a916-be050cd4e1d3-2]
+p0 committed=2 end=2 lag=0
+p1 committed=2 end=2 lag=0
+p2 committed=2 end=2 lag=0
+2026-11-30T07:05:47.681488400Z closing c3
+2026-11-30T07:05:49.398350300Z two-stable
+c1 c1-1ca2507c-c692-4476-845d-70dad688e5cb [demo-rebalance-eab25e29-cc5d-4a72-a916-be050cd4e1d3-0, demo-rebalance-eab25e29-cc5d-4a72-a916-be050cd4e1d3-1]
+c2 c2-32ff9c2d-820d-42a3-85b7-d1325dcf8577 [demo-rebalance-eab25e29-cc5d-4a72-a916-be050cd4e1d3-2]
+p0 committed=2 end=2 lag=0
+p1 committed=2 end=2 lag=0
+p2 committed=2 end=2 lag=0
+produced 0:2:B-0-0
+produced 0:3:B-0-1
+produced 1:2:B-1-0
+produced 1:3:B-1-1
+produced 2:2:B-2-0
+produced 2:3:B-2-1
+2026-11-30T07:05:49.555318500Z two-backlog
+c1 c1-1ca2507c-c692-4476-845d-70dad688e5cb [demo-rebalance-eab25e29-cc5d-4a72-a916-be050cd4e1d3-0, demo-rebalance-eab25e29-cc5d-4a72-a916-be050cd4e1d3-1]
+c2 c2-32ff9c2d-820d-42a3-85b7-d1325dcf8577 [demo-rebalance-eab25e29-cc5d-4a72-a916-be050cd4e1d3-2]
+p0 committed=2 end=4 lag=2
+p1 committed=2 end=4 lag=2
+p2 committed=2 end=4 lag=2
+consumed 0:2:B-0-0
+consumed 0:3:B-0-1
+consumed 1:2:B-1-0
+consumed 1:3:B-1-1
+consumed 2:2:B-2-0
+consumed 2:3:B-2-1
+2026-11-30T07:05:50.095570500Z two-drained
+c1 c1-1ca2507c-c692-4476-845d-70dad688e5cb [demo-rebalance-eab25e29-cc5d-4a72-a916-be050cd4e1d3-0, demo-rebalance-eab25e29-cc5d-4a72-a916-be050cd4e1d3-1]
+c2 c2-32ff9c2d-820d-42a3-85b7-d1325dcf8577 [demo-rebalance-eab25e29-cc5d-4a72-a916-be050cd4e1d3-2]
+p0 committed=4 end=4 lag=0
+p1 committed=4 end=4 lag=0
+p2 committed=4 end=4 lag=0
+2026-11-30T07:05:52.000522300Z three-restored
+c1 c1-1ca2507c-c692-4476-845d-70dad688e5cb [demo-rebalance-eab25e29-cc5d-4a72-a916-be050cd4e1d3-0]
+c2 c2-32ff9c2d-820d-42a3-85b7-d1325dcf8577 [demo-rebalance-eab25e29-cc5d-4a72-a916-be050cd4e1d3-1]
+c3 c3-a2dd77db-85e1-4740-b913-8810da26b73e [demo-rebalance-eab25e29-cc5d-4a72-a916-be050cd4e1d3-2]
+p0 committed=4 end=4 lag=0
+p1 committed=4 end=4 lag=0
+p2 committed=4 end=4 lag=0
+verified produced=12 consumed=12 duplicates=0
+cleanup accepted for exclusive topic/group demo-rebalance-eab25e29-cc5d-4a72-a916-be050cd4e1d3

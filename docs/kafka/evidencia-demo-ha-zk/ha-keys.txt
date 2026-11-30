@@ -1,0 +1,17 @@
+Created topic demo-keys-20261125T185154-816-13394.
+Topic: demo-keys-20261125T185154-816-13394	TopicId: ya1Fj6N8RiC-veyKsSQmDg	PartitionCount: 3	ReplicationFactor: 3	Configs: min.insync.replicas=2,unclean.leader.election.enable=false,retention.bytes=1073741824
+	Topic: demo-keys-20261125T185154-816-13394	Partition: 0	Leader: 2	Replicas: 2,3,1	Isr: 2,3,1	Elr: 	LastKnownElr:
+	Topic: demo-keys-20261125T185154-816-13394	Partition: 1	Leader: 3	Replicas: 3,1,2	Isr: 3,1,2	Elr: 	LastKnownElr:
+	Topic: demo-keys-20261125T185154-816-13394	Partition: 2	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3	Elr: 	LastKnownElr:
+Processed a total of 4 messages
+Partition:1	Offset:0	a	segundo
+Partition:2	Offset:0	b	tercero
+Partition:0	Offset:0	f	primero
+Partition:0	Offset:1	f	cuarto
+
+Consumer group 'demo-read-20261125T185154-816-13394' has no active members.
+
+GROUP                               TOPIC                               PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+demo-read-20261125T185154-816-13394 demo-keys-20261125T185154-816-13394 1          1               1               0               -               -               -
+demo-read-20261125T185154-816-13394 demo-keys-20261125T185154-816-13394 2          1               1               0               -               -               -
+demo-read-20261125T185154-816-13394 demo-keys-20261125T185154-816-13394 0          2               2               0               -               -               -Keys verificadas en tres particiones; key f conserva orden en particion 0.

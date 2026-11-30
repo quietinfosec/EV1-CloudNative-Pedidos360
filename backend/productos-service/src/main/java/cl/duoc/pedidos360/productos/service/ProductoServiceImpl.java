@@ -9,6 +9,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 import cl.duoc.pedidos360.productos.config.RabbitMQConfig;
 import cl.duoc.pedidos360.productos.dto.ProductoRequest;
@@ -100,6 +102,14 @@ public class ProductoServiceImpl implements ProductoService {
 		productoRepository.save(producto);
 	}
 
+	private String correlationId() {
+		if (RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attributes) {
+			String value = attributes.getRequest().getHeader("X-Correlation-ID");
+			return value != null && value.matches("(?i)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}") ? value : null;
+		}
+		return null;
+	}
+
 	private void registerEvent(Producto producto, String eventType) {
 		applicationEventPublisher.publishEvent(new ProductoDomainEvent(
 				eventType,
@@ -107,7 +117,7 @@ public class ProductoServiceImpl implements ProductoService {
 				producto.getNombre(),
 				producto.getStock(),
 				producto.getPrecio(),
-				null
+				correlationId()
 		));
 		log.debug("Evento interno registrado eventType={} productoId={}", eventType, producto.getId());
 	}

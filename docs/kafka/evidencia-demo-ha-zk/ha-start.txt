@@ -1,0 +1,8 @@
+ Container pedidos360-kafka-ha-kafka-ha-3-1 Running
+ Container pedidos360-kafka-ha-kafka-ha-2-1 Running
+ Container pedidos360-kafka-ha-kafka-ha-1-1 Running
+ Container pedidos360-kafka-ha-kafka-ha-3-1 Waiting
+ Container pedidos360-kafka-ha-kafka-ha-1-1 Waiting
+ Container pedidos360-kafka-ha-kafka-ha-2-1 Waiting
+container pedidos360-kafka-ha-kafka-ha-1-1 exited (137)
+Error en la demo (linea 40).

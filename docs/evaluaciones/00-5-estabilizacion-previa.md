@@ -1,0 +1,23 @@
+# Fase 0.5 — estabilización previa a EP5/EP6
+
+Rama `stabilize/kafka-recovery-20261111`. Base `0422cb8`; checkpoint local `51afd98` conserva Outbox, BFF, Streams y auditoría previa. Se revisaron `git status`, `git diff --stat`, `git diff --cached --check` y `git log`. Sin push.
+
+| Criterio de salida | Estado | Evidencia |
+|---|---|---|
+| RabbitMQ primario operativo | FAIL | `check_running` falló; logs `BOOT FAILED`, `rabbit_khepri:setup/1`, `timeout_waiting_for_leader`. `rabbitmqctl start_app` no recuperó AMQP. |
+| Clúster RabbitMQ de dos nodos | FAIL | El secundario reporta únicamente su propio nodo en `disk_nodes` y `running_nodes`; la consulta al primario expira. DNS y conectividad Erlang desde primario a secundario confirmados. Es compatible con una vista persistida de membresía divergente; no quedó probado qué originó la divergencia. |
+| Regresión backend | PASS en entorno aislado | BFF 22; Rabbit Admin 28; Pedidos 74; Productos 74, todos aprobados, 0 fallos, errores u omitidos. Dominios secuenciales sobre nodo 2, no certifican nodo 1. |
+| PostgreSQL y Outbox Pedidos | PASS acotado | 4 pruebas PostgreSQL reales: commit/rollback conjunto, migración V2 y orden, retry y `SKIP LOCKED` entre workers. Entrega simulada. Avisos `H2Dialect` y `createClob`; no confundir con uso de H2 como base. |
+| PostgreSQL y Outbox Productos | PARTIAL | 1 prueba PostgreSQL V1→V2 verifica backfill, payload intacto, índice parcial y restricción NOT NULL. 5 pruebas focales de Outbox aprobadas (incluidas en los 74). No se ejecutó E2E de rollback/relé concurrente/reinicio con PostgreSQL y broker real para Productos. |
+| Kafka existente | PASS acotado | Compose Kafka/UI healthy; arquitectura no modificada. Analytics 4 y Kafka Consumer 2 aprobados, 0 omitidos, incluyendo ambos opt-in en clúster de carga verificado. No valida E2E autenticado/correlación HTTP→Kafka ni recuperación del estado dedupe bajo caída. |
+| Preservación y documentación | PASS | Checkpoint y este reporte; volúmenes y datos existentes conservados. |
+
+## Correcciones, comandos y evidencias
+
+- `docker-compose.yml`: reemplazo de `ping` por `rabbitmq-diagnostics -q check_running && rabbitmq-diagnostics -q check_port_listener 5672` en ambos nodos. `docker compose --profile kafka config --quiet` pasó; comprobaciones manuales pasan en nodo 2 y fallan en primario. **No se recrearon contenedores**: el healthcheck instalado sigue siendo el anterior hasta una aplicación autorizada. Volúmenes `rabbitmq_data` y `rabbitmq2_data` intactos. `docker stats --no-stream` no evidenció presión de memoria; revisar recuperación Khepri con respaldo y procedimiento aprobado antes de tocar membresía persistida.
+- `backend/productos-service/src/test/java/cl/duoc/pedidos360/productos/outbox/OutboxTests.java`: fixtures ahora proveen el resultado de `lockAggregate`. Se mantiene la prueba del payload exitoso; la de serialización rota comprueba su causa y que no se guardan filas. `mvnw.cmd -Dtest=OutboxTests test`, 5/5.
+- `ProductoOutboxPostgresMigrationTests.java`, mismo paquete: nueva verificación con PostgreSQL 16.15. Bases nuevas conservadas `lab_outbox_tests_4fcd58b363df4c0ba8e7f0cea1f4b055` y `lab_producto_outbox_tests_22a1360376c6453f93bcd05715172257`. Usar otra base vacía para repetir. Pedidos: `mvnw.cmd -Dtest=OutboxPostgresIntegrationTests '-Dsurefire.excludedGroups=' -Dgroups=postgres test`, con `OUTBOX_TEST_DB` y credenciales locales por entorno; Productos: seleccionar `ProductoOutboxPostgresMigrationTests` con configuración del test.
+- Regresión: JDK 21 (Microsoft 21.0.13.1+2 para dominios y PostgreSQL; 21.0.12.1 para otras suites), wrapper `mvnw.cmd -B test` por módulo, no en paralelo para dominios; `RABBITMQ_PORT=5673`, `RABBITMQ_VHOST=qa-pedidos360-b6ef057d988d`. Logs locales `phase05-pedidos-service.log` y `phase05-productos-service.log` bajo `%LOCALAPPDATA%\Temp\opencode`; XML de pruebas en cada `target/surefire-reports`.
+- Kafka: clúster normal ID `MkU3OEVBNTcwNTJENDM2Qk`; la inspección previa EP5/EP6 de topics normales confirmó 3P/RF1 (no RF3). Las integraciones ejecutadas aquí usaron exclusivamente `localhost:29094`, ID `TG9hZFRlc3RDbHVzdGVyMQ`, y topics nuevos con UUID. PostgreSQL y ElasticMQ figuraban healthy. No se detuvo Kafka ni se alteraron topics de negocio.
+
+**Salida bloqueada.** No iniciar Fase 1 HA como continuación sobre esta línea base hasta recuperar el clúster RabbitMQ sin pérdida y validar el Outbox Productos con PostgreSQL/broker. El laboratorio Kafka separado no sustituye esos criterios. Resolver también el E2E de correlación y la evidencia de recuperación; no atribuir exactamente una vez a una entrega Outbox.

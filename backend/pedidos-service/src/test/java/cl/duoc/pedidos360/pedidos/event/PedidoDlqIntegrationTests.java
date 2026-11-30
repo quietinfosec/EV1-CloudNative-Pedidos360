@@ -11,6 +11,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.amqp.core.AmqpAdmin;
 import org.springframework.amqp.core.Message;
+import org.springframework.amqp.core.MessageProperties;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.amqp.rabbit.listener.RabbitListenerEndpointRegistry;
@@ -26,14 +27,7 @@ import com.rabbitmq.client.Channel;
 
 import cl.duoc.pedidos360.pedidos.config.RabbitMQConfig;
 
-/**
- * EP3 (Fase 4): verifica de forma explicita el flujo NACK -> DLQ sobre la cola
- * objetivo del diseno "pedidos360.pedidos.cola".
- *
- * Se registra un listener de prueba que siempre lanza excepcion; tras agotar
- * los reintentos configurados (max-attempts=3) el mensaje debe ser rechazado
- * sin requeue y enrutado al DLX hacia "pedidos360.pedidos.dlq" (x-death).
- */
+/** Checks topic routing and broker dead lettering with a test-only manual NACK listener. */
 @SpringBootTest
 @ActiveProfiles("local")
 @EnabledIf("#{environment.getProperty('messaging.provider','rabbitmq') == 'rabbitmq'}")
@@ -74,15 +68,15 @@ class PedidoDlqIntegrationTests {
 	void shouldDeadLetterRejectedMessageOnObjetivoQueue() {
 		PedidoEvent event = new PedidoEvent(null, 9009L, "ERROR", "usuario-dlq", new BigDecimal("1"), "corr-dlq");
 
-		rabbitTemplate.convertAndSend(
-				RabbitMQConfig.TOPIC_EXCHANGE_NAME,
-				RabbitMQConfig.topicRoutingKey(RabbitMQConfig.PEDIDO_CREADO),
-				event);
+		String routingKey = RabbitMQConfig.topicRoutingKey(RabbitMQConfig.PEDIDO_CREADO);
+		Message sent = rabbitTemplate.getMessageConverter().toMessage(event, new MessageProperties());
+		sent.getMessageProperties().setMessageId(event.getEventId().toString());
+		rabbitTemplate.send(RabbitMQConfig.TOPIC_EXCHANGE_NAME, routingKey, sent);
 
 		Message deadLetter = rabbitTemplate.receive(RabbitMQConfig.PEDIDOS_COLA_DLQ, 10000);
-
-		assertThat(deadLetter).isNotNull();
-		assertThat(deadLetter.getMessageProperties().getHeaders()).containsKey("x-death");
+		DeadLetterAssertions.assertRejected(sent, deadLetter, RabbitMQConfig.PEDIDOS_COLA,
+				RabbitMQConfig.PEDIDOS_COLA_DLQ,
+				RabbitMQConfig.TOPIC_EXCHANGE_NAME, routingKey);
 		assertThat(messageCount(RabbitMQConfig.PEDIDOS_COLA)).isZero();
 		assertThat(messageCount(RabbitMQConfig.PEDIDOS_COLA_DLQ)).isZero();
 	}
@@ -100,11 +94,6 @@ class PedidoDlqIntegrationTests {
 		assertThat(container.getActiveConsumerCount()).isGreaterThan(0);
 	}
 
-	/**
-	 * Listener de prueba: consume la cola objetivo y siempre falla para forzar
-	 * el camino de reintentos y posterior dead-letter. Se declara como bean
-	 * adicional solo en el contexto de este test.
-	 */
 	@TestConfiguration
 	static class FailingConsumerConfig {
 
@@ -118,11 +107,7 @@ class PedidoDlqIntegrationTests {
 
 		@RabbitListener(id = "pedidos-dlq-test-listener", queues = RabbitMQConfig.PEDIDOS_COLA)
 		public void consume(PedidoEvent event, Message message, Channel channel) throws IOException {
-			try {
-				throw new IllegalStateException("Fallo intencional para forzar dead-letter de " + event.getPedidoId());
-			} catch (IllegalStateException ex) {
-				channel.basicNack(message.getMessageProperties().getDeliveryTag(), false, false);
-			}
+			channel.basicNack(message.getMessageProperties().getDeliveryTag(), false, false);
 		}
 	}
 

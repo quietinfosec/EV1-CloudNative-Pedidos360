@@ -28,7 +28,7 @@ import cl.duoc.pedidos360.productos.dto.ProductoResponse;
 import cl.duoc.pedidos360.productos.repository.ProductoRepository;
 import cl.duoc.pedidos360.productos.service.ProductoService;
 
-@SpringBootTest
+@SpringBootTest(properties = "spring.rabbitmq.publisher-confirm-type=simple")
 @ActiveProfiles("local")
 @EnabledIf("#{environment.getProperty('messaging.provider','rabbitmq') == 'rabbitmq'}")
 class ProductoServiceRabbitIntegrationTests {
@@ -65,7 +65,12 @@ class ProductoServiceRabbitIntegrationTests {
 
 	@Test
 	void shouldPublishProductoCreadoAfterServiceTransactionCommit() throws Exception {
-		ProductoResponse response = productoService.crear(request());
+		ProductoResponse response = rabbitTemplate.invoke(operations -> {
+			ProductoResponse created = productoService.crear(request());
+			operations.waitForConfirmsOrDie(5000);
+			return created;
+		});
+		System.out.println("DLQ_RETRY_EVIDENCE publisher=ProductoService operation=crear broker_confirm=ack");
 
 		Message message = rabbitTemplate.receive(RabbitMQConfig.PRODUCTOS_EVENTOS_QUEUE, 5000);
 		assertThat(message).isNotNull();

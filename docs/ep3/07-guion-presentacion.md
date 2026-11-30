@@ -200,7 +200,7 @@ cd backend/rabbitmq-admin-service
 **Guion de la demo (2–3 min):**
 
 1. **Frontend** — abrir `http://localhost:4200`, ir a `/productos` (público), mostrar el catálogo.
-2. **Registrar un pedido** — el botón *Crear Pedido* está en una ruta protegida (`/pedidos`, `authGuard`). Iniciar sesión con Keycloak local (`demo` / `Demo1234!`), completar el callback PKCE y crear el pedido autenticado.
+2. **Registrar un pedido** — el botón *Crear Pedido* está en una ruta protegida (`/pedidos`, `authGuard`). Iniciar sesión con Keycloak local (`demo` / `<clave-local-configurada>`), completar el callback PKCE y crear el pedido autenticado.
 3. **Comprobar el evento en RabbitMQ** — tras crear un pedido (o el evento `pedido.creado` emitido por el publisher), verificar ruteo del topic:
    ```powershell
    # Routing key del evento
@@ -238,7 +238,7 @@ cd backend\rabbitmq-admin-service; .\mvnw.cmd spring-boot:run
 cd frontend\pedidos360-web; npm start       # http://localhost:4200
 
 # 5. Login OIDC local y topología en vivo
-# http://localhost:8180/realms/pedidos360 (demo / Demo1234!)
+# http://localhost:8180/realms/pedidos360 (demo / <clave-local-configurada>)
 docker exec pedidos360-rabbitmq rabbitmqctl -q cluster_status
 docker exec pedidos360-rabbitmq rabbitmqctl -q list_exchanges name type durable
 docker exec pedidos360-rabbitmq rabbitmqctl -q list_bindings source_name destination_name routing_key

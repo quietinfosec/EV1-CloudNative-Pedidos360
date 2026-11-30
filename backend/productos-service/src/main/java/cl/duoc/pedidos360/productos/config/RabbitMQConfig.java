@@ -227,6 +227,7 @@ public class RabbitMQConfig {
 	}
 
 	@Bean
+	@org.springframework.context.annotation.Primary
 	public RabbitTemplate rabbitTemplate(ConnectionFactory connectionFactory, MessageConverter messageConverter) {
 		RabbitTemplate rabbitTemplate = new RabbitTemplate(connectionFactory);
 		rabbitTemplate.setMessageConverter(messageConverter);
