@@ -69,6 +69,15 @@
               ],
               "outputHashing": "all"
             },
+            "cognito-demo": {
+              "outputPath": "dist/pedidos360-web-cognito-demo",
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.cognito-demo.ts"
+                }
+              ]
+            },
             "development": {
               "optimization": false,
               "extractLicenses": false,
@@ -85,6 +94,9 @@
             },
             "development": {
               "buildTarget": "pedidos360-web:build:development"
+            },
+            "cognito-demo": {
+              "buildTarget": "pedidos360-web:build:cognito-demo"
             }
           },
           "defaultConfiguration": "development"

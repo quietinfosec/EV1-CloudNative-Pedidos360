@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { User, UserManager } from 'oidc-client-ts';
-import { oidcSettings } from './oidc.config';
+import { environment } from '../../environments/environment';
+import { cognitoLogoutUrl, oidcSettings } from './oidc.config';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -38,8 +39,14 @@ export class AuthService {
     return this.userManager.signinRedirect();
   }
 
-  logout(): Promise<void> {
-    return this.userManager.signoutRedirect();
+  async logout(): Promise<void> {
+    const url = cognitoLogoutUrl(environment);
+    if (!url) {
+      return this.userManager.signoutRedirect();
+    }
+
+    await this.userManager.removeUser();
+    window.location.assign(url.href);
   }
 
   getUser(): User | null {
