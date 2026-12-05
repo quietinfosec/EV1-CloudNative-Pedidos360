@@ -1,11 +1,13 @@
 # Pedidos360 - Documentación
 
-Esta carpeta contendrá la documentación del proyecto Pedidos360.
+Esta carpeta contiene la documentación del proyecto Pedidos360. Algunos informes
+son históricos y no acreditan el estado actual de los servicios.
 
 ## Evaluación Parcial 1 - Estructura Inicial
 
 - `arquitectura.md` - Diagrama y descripción de la arquitectura inicial
 - [Arquitectura y componentes](architecture.md)
+- [Auditoría técnica local del 5 de diciembre de 2026](auditoria-tecnica-2026-12-05.md)
 
 ## Operación en AWS
 

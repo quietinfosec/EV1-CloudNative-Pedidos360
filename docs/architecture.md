@@ -1,5 +1,9 @@
 # Pedidos360 - Arquitectura
 
+> Este diagrama describe la arquitectura objetivo de AWS, no una integración
+> cloud comprobada. Para el estado y las limitaciones de la revisión local,
+> consulta [la auditoría técnica](auditoria-tecnica-2026-12-05.md).
+
 ## Diagrama general
 
 ```text
@@ -133,4 +137,6 @@ Cada microservicio expone:
 ## Variables de entorno
 
 Ver `.env.example` en la raiz del proyecto para la lista completa.
-Ninguna credencial real se almacena en el repositorio.
+No se ha verificado exhaustivamente la ausencia de credenciales en todos los
+archivos e historiales. Véase el estado histórico de exposición y rotación en
+`docs/entrega-final/ESTADO_PUBLICACION.md`.

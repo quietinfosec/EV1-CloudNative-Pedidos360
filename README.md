@@ -26,7 +26,7 @@ Requisitos: JDK 21, Maven 3.9 o wrapper del módulo, Node compatible con Angular
 
 ## Entrega EP5/EP6
 
-Consulta el [estado de integración](docs/entrega-final/BLOQUEO_INTEGRACION.md). Las gu?as específicas, las matrices y el informe EP5/EP6 son candidatos locales; aún no forman parte de la versión comprometida.
+El [estado de integración](docs/entrega-final/BLOQUEO_INTEGRACION.md) describe un corte histórico previo a la integración. Las guías, matrices e informe EP5/EP6 están presentes en este repositorio; su presencia no acredita que sus pruebas o despliegues sigan vigentes. Consulta la [auditoría local](docs/auditoria-tecnica-2026-12-05.md) para el estado comprobado.
 
 - Informe final, resumen para el equipo y matriz EP5 / matriz EP6.
 - Rollback y AFTER_COMMIT, DLQ y retries, rebalanceo y guion académico.

@@ -2,7 +2,7 @@
 
 Este documento describe la suite de pruebas automatizadas implementadas para la plataforma **Pedidos360**.
 
-> **Evidencia vigente (2026-10-25, clúster RabbitMQ y Keycloak arriba):**
+> **Evidencia histórica (2026-10-25, clúster RabbitMQ y Keycloak arriba):**
 > BFF **22/22**, Admin **28/28**, Pedidos **69/69** (59 unitarios + 10 de integración),
 > Productos **69/69** (58 unitarios + 11 de integración), Frontend **9/9** (Vitest),
 > smoke OIDC local y build Angular OK. El detalle está en
@@ -20,7 +20,7 @@ Este documento describe la suite de pruebas automatizadas implementadas para la 
 | `rabbitmq-admin-service` | 28 | JUnit 5, MockMvc, Mockito, Spring Security Test | Cliente Management API mockeado; seguridad con JwtDecoder de test y validación de DTOs |
 | `pedidos-service` | 69 | JUnit 5, DataJpaTest, MockMvc, Mockito, Spring AMQP | H2 en memoria (modo PostgreSQL) + broker RabbitMQ real |
 | `productos-service` | 69 | JUnit 5, DataJpaTest, MockMvc, Mockito, Spring AMQP | H2 en memoria (modo PostgreSQL) + broker RabbitMQ real |
-| **Total Backend** | **188** | **100% Pasadas (0 Fallos)** | Sin dependencias de servicios cloud activos |
+| **Total histórico Backend** | **188** | **100% pasadas en ese corte (0 fallos)** | Sin dependencias de servicios cloud activos |
 
 ### Frontend Angular
 
@@ -30,8 +30,11 @@ Este documento describe la suite de pruebas automatizadas implementadas para la 
 | `pedido.service.spec.ts` | 4 | Vitest + `HttpTestingController` | GET con/sin filtro, POST, PUT y DELETE |
 | `producto.service.spec.ts` | 3 | Vitest + `HttpTestingController` | Listado activo/inactivo, GET por ID, POST, PUT y DELETE |
 
-**Total Frontend:** **9/9** en verde con `npm test`; el build de producción se
+**Total histórico Frontend:** **9/9** en verde con `npm test`; el build de producción se
 valida aparte con `npm run build`.
+
+Los totales anteriores no describen necesariamente la revisión actual. Consulta
+[`auditoria-tecnica-2026-12-05.md`](auditoria-tecnica-2026-12-05.md) para las pruebas ejecutadas en ese corte.
 
 ### 1.1 Requisito previo: broker RabbitMQ
 
